@@ -1,26 +1,39 @@
 import React from 'react';
-import { BodyMetric } from '../types';
+import { BodyDataCardProps } from '../types';
+import { CardWrapper } from './common';
 
-interface BodyDataCardProps {
-  title: string;
-  metrics: BodyMetric[];
-}
-
-const BodyDataCard: React.FC<BodyDataCardProps> = ({ title, metrics }) => {
+const BodyDataCard: React.FC<BodyDataCardProps> = ({ 
+  title, 
+  metrics, 
+  isLoading = false,
+  error = null
+}) => {
   return (
-    <div className="card">
-      <h2 className="card-title">
-        <span>📊</span> {title}
-      </h2>
+    <CardWrapper 
+      title={title} 
+      icon="📊" 
+      isLoading={isLoading} 
+      error={error}
+    >
       <div className="body-card">
         {metrics.map((metric) => (
           <div key={metric.id} className="body-metric">
-            <div className="metric-label">{metric.label}</div>
-            <div className="metric-value">{metric.value} {metric.unit}</div>
+            <div className="metric-info">
+              <div className="metric-label">{metric.label}</div>
+              {metric.trend && metric.trendValue !== undefined && (
+                <div className={`metric-trend trend-${metric.trend}`}>
+                  {metric.trend === 'up' ? '↑' : metric.trend === 'down' ? '↓' : '→'} 
+                  {Math.abs(metric.trendValue)}%
+                </div>
+              )}
+            </div>
+            <div className="metric-value" style={{ color: metric.color }}>
+              {metric.value} <span className="metric-unit">{metric.unit}</span>
+            </div>
           </div>
         ))}
       </div>
-    </div>
+    </CardWrapper>
   );
 };
 
