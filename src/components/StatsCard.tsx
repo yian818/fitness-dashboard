@@ -1,26 +1,43 @@
 import React from 'react';
-import { Stat } from '../types';
+import { StatsCardProps } from '../types';
+import { CardWrapper } from './common';
 
-interface StatsCardProps {
-  title: string;
-  stats: Stat[];
-}
+const StatsCard: React.FC<StatsCardProps> = ({ 
+  title, 
+  stats, 
+  columns = 2,
+  isLoading = false,
+  error = null
+}) => {
+  // 根据列数生成网格类名
+  const gridColsClass = columns === 1 
+    ? 'grid-cols-1' 
+    : columns === 2 
+      ? 'grid-cols-2' 
+      : 'grid-cols-3';
 
-const StatsCard: React.FC<StatsCardProps> = ({ title, stats }) => {
   return (
-    <div className="card">
-      <h2 className="card-title">
-        <span>📈</span> {title}
-      </h2>
-      <div className="grid grid-cols-2 gap-4">
+    <CardWrapper 
+      title={title} 
+      icon="📈" 
+      isLoading={isLoading} 
+      error={error}
+    >
+      <div className={`grid ${gridColsClass} gap-4 stats-grid`}>
         {stats.map((stat) => (
           <div key={stat.id} className="stat-card">
             <div className="stat-value">{stat.value}</div>
             <div className="stat-label">{stat.label} ({stat.unit})</div>
+            {stat.trend && stat.trendValue !== undefined && (
+              <div className={`stat-trend trend-${stat.trend}`}>
+                {stat.trend === 'up' ? '↑' : stat.trend === 'down' ? '↓' : '→'} 
+                {Math.abs(stat.trendValue)}%
+              </div>
+            )}
           </div>
         ))}
       </div>
-    </div>
+    </CardWrapper>
   );
 };
 
